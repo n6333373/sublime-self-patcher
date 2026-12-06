@@ -10,12 +10,15 @@ This is a Sublime Text plugin which can patch Sublime Text and Sublime Merge.
 | ---- | ----------------------------------------------------------------------- |
 | ✅   | Supported. Patch patterns seem to be stable.                            |
 | ⚠️   | Unstable patch patterns. You may have to update this plugin frequently. |
+| ❓   | Untested.                                                               |
 | ☠️   | Sorry but I don't use it.                                               |
 
-|                   | Linux x64 | Windows x64 | Others |
-| ----------------- | --------- | ----------- | ------ |
-| **Sublime Text**  | ✅        | ✅          | ☠️     |
-| **Sublime Merge** | ✅        | ✅          | ☠️     |
+|                   | Linux x64 | Linux arm64 | Windows x64 | macOS (Universal) |
+| ----------------- | --------- | ----------- | ----------- | ----------------- |
+| **Sublime Text**  | ✅        | ✅❓        | ✅          | ✅❓              |
+| **Sublime Merge** | ✅        | ✅❓        | ✅          | ✅❓              |
+
+The macOS build is a universal binary, so it runs natively on both Intel and Apple Silicon.
 
 ## Download
 
@@ -29,6 +32,7 @@ First, you have to find out the `Packages` directory.
 - If you are using an installed version of Sublime Text,
   - On Windows, it is `%appdata%\Sublime Text\Packages`.
   - On Linux, it is `$HOME/.config/sublime_text/Packages`.
+  - On macOS, it is `$HOME/Library/Application Support/Sublime Text/Packages`.
 
 Now, (decompress if necessary) put the downloaded directory into the `Packages` directory
 so that the directory structure looks like the following:
@@ -55,6 +59,36 @@ If your application is installed in a place which requires admin/root permission
 you can use this plugin to create a patched executable in a temporarily directory.
 
 Click the menu: `Help ⇒ Patch External Sublime Text/Merge` and then select the executable of Sublime Text/Merge.
+
+
+### macOS: Re-sign the App After Patching
+
+> [!IMPORTANT]
+> On macOS, the patched application must be re-signed before it can be launched.
+
+macOS verifies an application's code signature before launching it, and patching the
+executable invalidates the original signature. On Apple Silicon a binary with a broken
+signature refuses to launch at all, and the same can happen on Intel once the signature
+no longer matches.
+
+For this reason, the plugin does not replace the application automatically on macOS.
+It opens the temporary directory containing the patched executable and a `readme.txt`;
+copy the executable into the application bundle yourself, then re-sign the whole bundle:
+
+```bash
+sudo codesign --force --deep --sign - "/Applications/Sublime Text.app"
+```
+
+Use `"/Applications/Sublime Merge.app"` when patching Sublime Merge. The ad-hoc signature
+(`-`) needs no Apple Developer certificate and works on both Intel and Apple Silicon.
+Make sure the application is fully quit before re-signing.
+
+If Gatekeeper still reports the app as damaged or unverifiable, clear the quarantine flag
+and try again:
+
+```bash
+sudo xattr -cr "/Applications/Sublime Text.app"
+```
 
 ## Q&A
 
